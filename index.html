@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ViralCut</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            boxShadow: {
+              glass: '0 4px 16px rgba(15, 23, 42, 0.08)',
+              soft: '0 10px 30px rgba(15, 23, 42, 0.12)',
+            },
+            colors: {
+              brand: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                500: '#3b82f6',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/feather.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.0/gsap.min.js"></script>
+    <script src="https://upload-widget.cloudinary.com/latest/global/all.js"></script>
+    <style>
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-700">
+    <div class="min-h-screen">
+      <header class="fixed inset-x-0 top-0 z-30 border-b border-white/25 backdrop-blur-md bg-white/50 shadow-glass">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <a class="inline-flex items-center gap-2" href="#">
+            <span data-feather="zap" class="h-6 w-6 text-brand-500"></span>
+            <h1 class="text-lg font-bold tracking-tight text-slate-900">ViralCut</h1>
+          </a>
+          <nav class="hidden space-x-6 text-sm font-medium text-slate-500 md:flex">
+            <a class="hover:text-slate-900 transition" href="#status">Status</a>
+            <a class="hover:text-slate-900 transition" href="#apikey">API Key</a>
+            <a class="hover:text-slate-900 transition" href="#video">Vídeo</a>
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-7xl px-4 pt-28 pb-32 sm:px-6 lg:px-8">
+        <section class="rounded-3xl border border-white/70 bg-white/70 p-8 shadow-soft backdrop-blur-md lg:p-12">
+          <div class="space-y-6 text-center">
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand-500">Smart AI Video Editor</p>
+            <h2 class="text-3xl font-bold tracking-tight text-slate-900 md:text-5xl">Encontre o corte viral perfeito em um clique</h2>
+            <p class="mx-auto max-w-2xl text-base text-slate-500">Insira a sua API, carregue o vídeo e o sistema identifica o trecho ideal para viralizar, com integração Gemini + Cloudinary.</p>
+          </div>
+
+          <div class="mt-10 grid gap-6 md:grid-cols-3">
+            <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:shadow-xl hover:scale-[1.02] duration-300">
+              <div class="flex items-center gap-3 mb-3"><span data-feather="key" class="h-5 w-5 text-brand-500"></span><h3 class="font-semibold text-slate-900">API Key</h3></div>
+              <input id="apiKey" name="apiKey" type="text" placeholder="Coloque a sua chave Gemini" class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-brand-500 focus:ring focus:ring-brand-200" />
+            </div>
+
+            <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:shadow-xl hover:scale-[1.02] duration-300">
+              <div class="flex items-center gap-3 mb-3"><span data-feather="upload" class="h-5 w-5 text-brand-500"></span><h3 class="font-semibold text-slate-900">Upload</h3></div>
+              <button id="uploadWidget" class="w-full rounded-xl bg-brand-500 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200">Abrir Widget de Upload</button>
+            </div>
+
+            <div id="statusCard" class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:shadow-xl hover:scale-[1.02] duration-300">
+              <div class="flex items-center gap-3 mb-3"><span data-feather="info" class="h-5 w-5 text-brand-500"></span><h3 class="font-semibold text-slate-900">Status</h3></div>
+              <p id="status" class="min-h-[72px] text-sm text-slate-500">Aguardando ação do usuário...</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-12 grid gap-6 lg:grid-cols-2">
+          <figure id="videoCard" class="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm transition hover:shadow-xl hover:scale-[1.02] duration-300">
+            <div class="mb-4 flex items-center gap-3">
+              <span data-feather="film" class="h-5 w-5 text-brand-500"></span>
+              <h3 class="text-lg font-bold tracking-tight text-slate-900">Visualização do corte viral</h3>
+            </div>
+            <div class="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+              <video id="video" src="" controls class="h-full w-full"></video>
+            </div>
+          </figure>
+          <aside class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm transition hover:shadow-xl hover:scale-[1.02] duration-300">
+            <h3 class="text-lg font-bold tracking-tight text-slate-900">Microinterações</h3>
+            <p class="mt-2 text-sm text-slate-500">Os elementos usam a API do Gemini para processar os cortes.</p>
+            <ul class="mt-4 space-y-3 text-sm text-slate-600">
+              <li>⏳ Economize seu tempo</li>
+              <li>🎯 Cortes virais na palma da sua mão</li>
+              <li>✨ Facil e rápido</li>
+            </ul>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        feather.replace();
+        gsap.from('header', { y: -50, opacity: 0, duration: 0.8, ease: 'power2.out' });
+        gsap.from('#videoCard', { y: 30, opacity: 0, duration: 0.8, delay: 0.2 });
+      });
+
+      const el = {
+        status: document.getElementById('status'),
+        video: document.getElementById('video'),
+        apiKey: document.getElementById('apiKey'),
+        button: document.getElementById('uploadWidget'),
+      };
+
+      const updateStatus = (text, level = 'info') => {
+        el.status.textContent = text;
+        el.status.className = `min-h-[72px] text-sm ${level === 'error' ? 'text-rose-500' : level === 'success' ? 'text-emerald-500' : 'text-slate-500'}`;
+      };
+
+      const app = {
+        transcriptionUrl: '',
+        public_id: '',
+        waitForTranscription: async () => {
+          const maxAttempts = 30;
+          const delayMs = 2000;
+
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            const url = `https://res.cloudinary.com/${config.cloudName}/raw/upload/v${Date.now()}/${app.public_id}.transcript`;
+            updateStatus(`Verificando transcrição... (${attempt}/${maxAttempts})`);
+            try {
+              const response = await fetch(url);
+              if (response.ok) {
+                app.transcriptionUrl = url;
+                updateStatus('Transcrição encontrada! Processando momento viral...', 'success');
+                return true;
+              }
+            } catch (error) {
+              console.log(`Tentativa ${attempt} falhou`, error.message);
+            }
+            if (attempt < maxAttempts) await new Promise((resolve) => setTimeout(resolve, delayMs));
+          }
+
+          updateStatus('Transcrição não encontrada após todas as tentativas.', 'error');
+          return false;
+        },
+        getTranscription: async () => {
+          const response = await fetch(app.transcriptionUrl);
+          return response.text();
+        },
+        getViralMoment: async () => {
+          const transcription = await app.getTranscription();
+          const model = 'gemini-2.5-flash';
+          const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+          const prompt = `Role: You are a professional video editor specializing in viral content. Task: Analyze the transcription below and identify the most engaging, funny, or surprising segment. Constraints: 1. Duration: Minimun 30 seconds, Maximun 60 seconds. 2. Format: Return ONLY the start and end string for Cloudinary. Format: so_<start_seconds>,eo_<end_seconds> 3. Exemples: "so_10,eo_20" or "so_10,eo_45.2" 4. CRITICAL: Do not use markdown, do not use quotes, do not explain. Return ONLY the raw string. Transcription: ${transcription}`;
+
+          const headers = {
+            'x-goog-api-key': el.apiKey.value,
+            'Content-Type': 'application/json',
+          };
+
+          const contents = [{ parts: [{ text: prompt }] }];
+          const maxAttempts = 3;
+          const delayMs = 2000;
+
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+              updateStatus(`Chamando Gemini... (${attempt}/${maxAttempts})`);
+              const response = await fetch(geminiEndpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ contents }),
+              });
+
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              const data = await response.json();
+              const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+              if (!rawText) throw new Error('Resposta Gemini inválida');
+              return rawText.replace(/```/g, '').replace(/json/g, '').trim();
+            } catch (error) {
+              console.log(`Gemini falhou (tentativa ${attempt}/${maxAttempts}):`, error.message);
+              if (attempt === maxAttempts) throw error;
+              await new Promise((resolve) => setTimeout(resolve, delayMs));
+            }
+          }
+
+          throw new Error('Não foi possível obter momento viral após retries');
+        },
+      };
+
+      const config = { cloudName: 'dj4oyg1xo', uploadPreset: 'viralcut' };
+
+      const myWidget = cloudinary.createUploadWidget(config, async (error, result) => {
+        console.log('upload widget', { error, result });
+        if (!error && result && result.event === 'success') {
+          app.public_id = result.info.public_id;
+          try {
+            const isReady = await app.waitForTranscription();
+            if (!isReady) throw new Error('Erro ao buscar transcrição');
+            const viralMoment = await app.getViralMoment();
+            const viralMomentURL = `https://res.cloudinary.com/${config.cloudName}/video/upload/${viralMoment}/${app.public_id}.mp4`;
+            el.video.setAttribute('src', viralMomentURL);
+            updateStatus('Vídeo atualizado com trecho viral! Assista abaixo.', 'success');
+            gsap.from(el.video, { opacity: 0, duration: 0.8, y: 20 });
+          } catch (error) {
+            console.error(error);
+            updateStatus(`Erro: ${error.message}`, 'error');
+          }
+        }
+      });
+
+      el.button.addEventListener('click', () => {
+        if (!el.apiKey.value.trim()) {
+          updateStatus('Por favor, insira sua API do Gemini primeiro.', 'error');
+          el.apiKey.focus();
+          return;
+        }
+
+        gsap.to('#uploadWidget', { scale: 0.98, duration: 0.15, yoyo: true, repeat: 1 });
+        myWidget.open();
+      });
+    </script>
+  </body>
+</html>
